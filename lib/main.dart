@@ -267,6 +267,30 @@ class HomePageState extends State<HomePage> {
     }
   }
 
+  double? getDistanceToLine() {
+    final destino = navegandoPara;
+    final lat = latitude;
+    final lon = longitude;
+
+    if (destino == null || lat == null || lon == null) {
+      return null;
+    }
+
+    return destino.distancePara(lat, lon);
+  }
+
+  double? getAzimuteDestine() {
+    final destino = navegandoPara;
+    final lat = latitude;
+    final lon = longitude;
+
+    if (destino == null || lat == null || lon == null) {
+      return null;
+    }
+
+    return destino.bearingPara(lat, lon);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -292,7 +316,7 @@ class HomePageState extends State<HomePage> {
             Compass(heading: heading),
             const SizedBox(height: 8),
             Text(
-              'Heading: ${heading ?? 0.0}°',
+              'Heading: ${heading.toStringAsFixed(0)}°',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -304,7 +328,7 @@ class HomePageState extends State<HomePage> {
           ],
         ),
       ),
-      floatingActionButton: navegandoPara == null
+      floatingActionButton: navegandoPara != null
           ? FloatingActionButton.extended(
               onPressed: pararNavegacao,
               icon: const Icon(Icons.stop),
@@ -361,6 +385,19 @@ class HomePageState extends State<HomePage> {
   }
 
   Widget _buildNavigationInfo() {
+    final distance = getDistanceToLine();
+    final azimute = getAzimuteDestine();
+
+    final distanceText = distance == null
+        ? '--'
+        : distance >= 1000
+        ? '${(distance / 1000).toStringAsFixed(2)} km'
+        : '${distance.toStringAsFixed(0)} m';
+
+    final azimuteText = azimute == null
+        ? '--°'
+        : '${azimute.toStringAsFixed(0)}°';
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Card(
@@ -375,7 +412,8 @@ class HomePageState extends State<HomePage> {
               const SizedBox(height: 4),
               Text(navegandoPara!.name, style: const TextStyle(fontSize: 20)),
               const SizedBox(height: 4),
-              const Text('Azimute: --°'),
+              Text('Distância: $distanceText'),
+              Text('Azimute: $azimuteText'),
             ],
           ),
         ),
